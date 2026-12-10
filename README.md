@@ -13,7 +13,7 @@ Tizim to‘liq oflayn va tashqi pullik API kalitlarsiz (`OpenAI`, `Cohere`, `Pin
 Talablar: faqat **Docker** va **Docker Compose**. `.env` faylini qo‘lda yaratish shart emas — barcha default qiymatlar `docker-compose.yml` ichida berilgan.
 
 ```bash
-git clone git@github.com:Farmonbekfarxodov/semantic-search.git
+git clone git clone https://github.com/Farmonbekfarxodov/semantic-search.git
 cd semantic-search
 docker compose up --build
 ```
