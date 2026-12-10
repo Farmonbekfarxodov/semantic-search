@@ -13,7 +13,7 @@ Tizim to‘liq oflayn va tashqi pullik API kalitlarsiz (`OpenAI`, `Cohere`, `Pin
 Talablar: faqat **Docker** va **Docker Compose**. `.env` faylini qo‘lda yaratish shart emas — barcha default qiymatlar `docker-compose.yml` ichida berilgan.
 
 ```bash
-git clone git clone https://github.com/Farmonbekfarxodov/semantic-search.git
+git clone https://github.com/Farmonbekfarxodov/semantic-search.git
 cd semantic-search
 docker compose up --build
 ```
@@ -83,7 +83,7 @@ $$\text{O‘xshashlik (\%)} = \operatorname{round}\bigl(\max(0.0, 1 - \text{dist
 
 ## 4. Real sinovlar
 
-5 ta o‘zbekcha PDF hujjat (`mehnat_qonunchiligi.pdf`, `soliq_qollanmasi.pdf`, `axborot_xavfsizligi.pdf`, `tadbirkorlik_kredit.pdf`, `talim_granti_nizomi.pdf`) tizimga yuklanib, indekslash yakunlangach quyidagi **so‘zma-so‘z mos kelmaydigan** ma’no bo‘yicha so‘rovlar sinab ko‘rildi:
+7 ta o‘zbekcha PDF hujjat — jumladan **205 sahifali** O‘zbekiston Respublikasi Mehnat kodeksi (`28.10.2022.pdf`, 617 bo‘lak), **192 sahifali** `Ichindagi ichindadir_@pdf_audio_kitoblar_uz.pdf` (419 bo‘lak) hamda 5 ta sohaga oid qo‘llanma (`mehnat_qonunchiligi.pdf`, `soliq_qollanmasi.pdf`, `axborot_xavfsizligi.pdf`, `tadbirkorlik_kredit.pdf`, `talim_granti_nizomi.pdf`) tizimga yuklanib, indekslash yakunlangach quyidagi so‘rovlar sinab ko‘rildi:
 
 ![Yuklangan hujjatlar ro'yxati](docs/screenshots/06_hujjatlar_royxati.png)
 
@@ -113,6 +113,13 @@ $$\text{O‘xshashlik (\%)} = \operatorname{round}\bigl(\max(0.0, 1 - \text{dist
 **5. «yangi biznes ochish uchun bankdan mablag olish» → «Kichik biznesni moliyalashtirish» (84.3%)**
 ![Biznes kredit qidiruvi](docs/screenshots/05_biznes_kredit.png)
 
+### Katta hajmli (205 sahifali) hujjat bo‘yicha filtrlash va qidiruv sinovi
+
+617 ta bo‘lakka ajratilgan `28.10.2022.pdf` hujjati tanlanganda, `Kodeksning` so‘rovi bo‘yicha tizim hujjatning kirish va asosiy qoidalaridan eng yaqin bo‘laklarni (1-sahifa — **84.8%**, 9-sahifa — **84.8%**) tezkor topib berdi:
+
+![205 sahifali hujjatda qidiruv — 1-natija (1-sahifa, 84.8%)](docs/screenshots/07_katta_pdf_kodeks_1.png)
+![205 sahifali hujjatda qidiruv — 2-natija (9-sahifa, 84.8%)](docs/screenshots/08_katta_pdf_kodeks_2.png)
+
 ---
 
 ## 5. Cheklovlar va yaxshilash yo‘llari
@@ -120,5 +127,9 @@ $$\text{O‘xshashlik (\%)} = \operatorname{round}\bigl(\max(0.0, 1 - \text{dist
 1. **Skaner qilingan PDF’lar (rasm ko‘rinishidagi hujjatlar):** Hozirgi versiyada faqat matn qatlamiga ega PDF’lar o‘qiladi (`< 20` belgi bo‘lsa `FAILED` holatiga o‘tadi). Kelajakda **Tesseract OCR** (`uzb` + `uzb_cyrl`) yoki **PaddleOCR** qo‘shish orqali skaner hujjatlarni ham qo‘llab-quvvatlash mumkin.
 2. **Murakkab jadvallar va ko‘p ustunli maket:** Oddiy `get_text("text")` jadvallardagi ustunlarni ketma-ket qo‘shib yuborishi mumkin. `PyMuPDF4LLM` yoki layout-aware parser joriy etish kontekst sifatini oshiradi.
 3. **Lotin ↔ Kirill aralash qidiruv:** Foydalanuvchi lotin alifbosida so‘rov berib, kirillcha hujjatdan (yoki aksincha) qidirganda aniqlik pasayishi mumkin. So‘rov va matnni indekslashdan oldin transliteratsiya qilish bu muammoni hal qiladi.
-4. **Aniq terminlar va modda raqamlari:** Semantik qidiruv «124-modda» kabi aniq raqamli so‘rovlarda leksik qidiruvdan orqada qolishi mumkin. PostgreSQL Full-Text Search (BM25) + `pgvector` natijalarini **RRF (Reciprocal Rank Fusion)** bilan birlashtirish (*Hybrid Search*) aniqlikni keskin oshiradi.
+4. **Aniq terminlar va modda raqamlari (amaliy kuzatuv):** Sof semantik qidiruv «124-modda» yoki «166-modda» kabi aniq raqamli so‘rovlarda leksik qidiruvdan orqada qolishi mumkin. Masalan, 205 sahifali `28.10.2022.pdf` hujjatidan *«Kodeksning 166-moddasida nazarda»* deb qidirilganda, tizim aynan `166-modda`ni emas, balki mehnat shartnomasini bekor qilishga oid mazmunan yaqin `168-`, `161-` va `143-moddalar`ni (51-, 65- va 101-sahifalar, **85.0%–84.8%** o‘xshashlik bilan) yuqoriga chiqardi. PostgreSQL Full-Text Search (BM25) + `pgvector` natijalarini **RRF (Reciprocal Rank Fusion)** bilan birlashtirish (*Hybrid Search*) aniq raqamlar va terminlar bo‘yicha aniqlikni keskin oshiradi.
+
+   ![Aniq modda raqami qidiruvidagi semantik cheklov — 51-sahifa (85.0%)](docs/screenshots/09_modda_cheklovi_1.png)
+   ![Aniq modda raqami qidiruvidagi semantik cheklov — 65 va 101-sahifalar (84.8%)](docs/screenshots/10_modda_cheklovi_2.png)
+
 5. **Reranking bosqichi:** Dastlabki top-30 nomzodni `BAAI/bge-reranker-v2-m3` kabi cross-encoder reranker orqali qayta saralab top-10 ni chiqarish qidiruv sifatini yanada yaxshilaydi.
