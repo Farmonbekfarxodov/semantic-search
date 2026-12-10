@@ -1,7 +1,7 @@
 from concurrent.futures import Future, ThreadPoolExecutor
 import logging
 
-from django.db import close_old_connections, transaction
+from django.db import close_old_connections, connection, transaction
 
 from search.models import Document, DocumentChunk
 from search.services.chunker import chunk_pages
@@ -15,7 +15,8 @@ _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="pdf-indexer")
 
 def process_document(document_id: int) -> None:
     """Parse, chunk, embed, and store vectors for a single Document."""
-    close_old_connections()
+    if not connection.in_atomic_block:
+        close_old_connections()
     try:
         doc = Document.objects.filter(pk=document_id).first()
         if doc is None:
@@ -71,7 +72,8 @@ def process_document(document_id: int) -> None:
             error_message=f"Indekslashda xatolik yuz berdi: {exc}",
         )
     finally:
-        close_old_connections()
+        if not connection.in_atomic_block:
+            close_old_connections()
 
 
 def submit_document_for_indexing(document_id: int) -> Future:

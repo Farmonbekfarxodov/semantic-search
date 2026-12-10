@@ -22,11 +22,19 @@ def get_embedding_model() -> SentenceTransformer:
                     "intfloat/multilingual-e5-small",
                 )
                 cache_folder = os.environ.get("HF_HOME") or None
-                _model = SentenceTransformer(
-                    model_name,
-                    device="cpu",
-                    cache_folder=cache_folder,
-                )
+                try:
+                    _model = SentenceTransformer(
+                        model_name,
+                        device="cpu",
+                        cache_folder=cache_folder,
+                        local_files_only=True,
+                    )
+                except OSError:
+                    _model = SentenceTransformer(
+                        model_name,
+                        device="cpu",
+                        cache_folder=cache_folder,
+                    )
     return _model
 
 
