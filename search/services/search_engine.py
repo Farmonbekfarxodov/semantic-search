@@ -16,6 +16,10 @@ class SearchResult:
     content: str
     similarity: float
 
+    @property
+    def similarity_display(self) -> str:
+        return f"{self.similarity:.1f}"
+
 
 def compute_similarity_percent(distance: float | None) -> float:
     """Convert cosine distance (1 - cos) into percentage [0.0 .. 100.0]."""
