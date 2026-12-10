@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Django & local data
+*.sqlite3
+media/
+staticfiles/
+.env
+.env.*
+
+# IDE / Editor / Assistant metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+skills/

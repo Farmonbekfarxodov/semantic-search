@@ -1,0 +1,13 @@
+.git
+.gitignore
+.idea
+.vscode
+skills
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+media
+staticfiles
+.env
