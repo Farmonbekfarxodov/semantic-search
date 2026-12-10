@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O‘zbekcha PDF Semantik Qidiruv Tizimi</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --warning: #b45309;
+            --warning-bg: #fef3c7;
+            --info: #0369a1;
+            --info-bg: #e0f2fe;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --radius: 12px;
+            --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 28px 18px 60px;
+        }
+
+        header.hero {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        header.hero h1 {
+            margin: 0 0 8px;
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header.hero p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .card-title {
+            margin: 0 0 14px;
+            font-size: 1.12rem;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Alerts */
+        .alerts {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.94rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: #bbf7d0;
+        }
+
+        .alert-error {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .alert-warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border-color: #fde68a;
+        }
+
+        .alert-info {
+            background: var(--info-bg);
+            color: var(--info);
+            border-color: #bae6fd;
+        }
+
+        /* Search Box */
+        .search-card {
+            padding: 26px 24px;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .search-input {
+            flex: 1 1 360px;
+            padding: 13px 16px;
+            font-size: 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .search-select {
+            flex: 0 1 230px;
+            padding: 12px 12px;
+            font-size: 0.94rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+        }
+
+        .search-select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s, opacity 0.15s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-danger-outline {
+            background: #ffffff;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .btn-danger-outline:hover {
+            background: var(--danger-bg);
+        }
+
+        .search-hint {
+            margin-top: 10px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        /* Results */
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .result-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            background: var(--surface-soft);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .result-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .result-rank {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 7px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .result-doc {
+            font-weight: 650;
+            font-size: 0.98rem;
+            color: var(--text);
+        }
+
+        .result-page {
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+
+        .similarity-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .result-snippet {
+            margin: 0;
+            font-size: 0.96rem;
+            color: #1e293b;
+            white-space: pre-line;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px 12px;
+            color: var(--text-muted);
+            font-size: 0.96rem;
+        }
+
+        /* Upload */
+        .upload-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-input-wrap {
+            flex: 1 1 300px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .upload-note {
+            margin: 8px 0 0;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        /* Documents Table */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table.docs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        table.docs-table th,
+        table.docs-table td {
+            text-align: left;
+            padding: 11px 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        table.docs-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-PENDING {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .status-PROCESSING {
+            background: var(--info-bg);
+            color: var(--info);
+        }
+
+        .status-READY {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .status-FAILED {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .error-detail {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: var(--danger);
+        }
+
+        .polling-indicator {
+            font-size: 0.82rem;
+            color: var(--info);
+            font-weight: 500;
+        }
+
+        @media (max-width: 640px) {
+            .search-select {
+                flex: 1 1 100%;
+            }
+            .btn-primary {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="hero">
+        <h1>O‘zbekcha PDF Semantik Qidiruv</h1>
+        <p>PDF kitob va qo‘llanmalar ichidan so‘zma-so‘z emas, ma’no jihatidan eng yaqin qismlarni toping</p>
+    </header>
+
+    {% if messages %}
+        <div class="alerts">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Search Module -->
+    <section class="card search-card">
+        <form id="search-form" class="search-form" method="get" action="{% url 'search:index' %}">
+            <input
+                id="search-input"
+                class="search-input"
+                type="text"
+                name="q"
+                value="{{ query }}"
+                placeholder="Ma’no bo‘yicha qidirish..."
+                autocomplete="off"
+            >
+            <select id="document-filter" class="search-select" name="document_id" aria-label="Hujjat bo‘yicha filtrlash">
+                <option value="">Barcha hujjatlar</option>
+                {% for doc in ready_documents %}
+                    <option value="{{ doc.id }}" {% if selected_document_id == doc.id %}selected{% endif %}>
+                        {{ doc.title }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Qidirish</button>
+        </form>
+        <div id="client-search-warning" class="alert alert-warning" style="display:none; margin-top: 12px;">
+            Iltimos, qidirish uchun so‘z, ibora yoki gap kiriting.
+        </div>
+        {% if search_warning %}
+            <div class="alert alert-warning" style="margin-top: 12px;">
+                {{ search_warning }}
+            </div>
+        {% endif %}
+        <div class="search-hint">
+            Masalan: «ish haqi qanday hisoblanadi» yoki «mehnat ta’tili berish tartibi»
+        </div>
+    </section>
+
+    <!-- Results Module -->
+    {% if searched %}
+        <section class="card">
+            <h2 class="card-title">
+                <span>Qidiruv natijalari</span>
+                {% if results %}
+                    <span style="font-size: 0.88rem; color: var(--text-muted); font-weight: 500;">
+                        Eng yaqin {{ results|length }} ta natija
+                    </span>
+                {% endif %}
+            </h2>
+
+            {% if not has_ready_documents %}
+                <div class="empty-state">
+                    Hozircha qidiruvga tayyor hujjat mavjud emas. Avval PDF fayl yuklang yoki indekslash yakunlanishini kuting.
+                </div>
+            {% elif not results %}
+                <div class="empty-state">
+                    So‘rovingiz bo‘yicha mos matn parchasi topilmadi. Boshqa so‘z yoki ibora bilan urinib ko‘ring.
+                </div>
+            {% else %}
+                <div class="results-list">
+                    {% for item in results %}
+                        <article class="result-item">
+                            <div class="result-header">
+                                <div class="result-meta">
+                                    <span class="result-rank">#{{ forloop.counter }}</span>
+                                    <span class="result-doc">{{ item.document_title }}</span>
+                                    <span class="result-page">{{ item.page_number }}-sahifa</span>
+                                </div>
+                                <span class="similarity-badge">{{ item.similarity }}% o‘xshashlik</span>
+                            </div>
+                            <p class="result-snippet">{{ item.content }}</p>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <!-- Upload Module -->
+    <section class="card">
+        <h2 class="card-title">PDF hujjat yuklash</h2>
+        <form class="upload-form" method="post" action="{% url 'search:upload_documents' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="file-input-wrap">
+                <input type="file" name="files" accept=".pdf,application/pdf" multiple required>
+            </div>
+            <button class="btn btn-primary" type="submit">Yuklash va indekslash</button>
+        </form>
+        <p class="upload-note">
+            Bir vaqtda bir nechta .pdf fayl tanlash mumkin. Maksimal fayl hajmi: {{ max_upload_size_mb }} MB.
+        </p>
+    </section>
+
+    <!-- Documents List Module -->
+    <section class="card">
+        <h2 class="card-title">
+            <span>Yuklangan hujjatlar (<span id="doc-count">{{ documents|length }}</span>)</span>
+            <span id="polling-indicator" class="polling-indicator" style="display:none;">
+                Holat yangilanmoqda...
+            </span>
+        </h2>
+
+        {% if documents %}
+            <div class="table-wrap">
+                <table class="docs-table">
+                    <thead>
+                    <tr>
+                        <th>Fayl nomi</th>
+                        <th>Sahifalar</th>
+                        <th>Bo‘laklar</th>
+                        <th>Yuklangan vaqt</th>
+                        <th>Holati</th>
+                        <th>Amal</th>
+                    </tr>
+                    </thead>
+                    <tbody id="documents-tbody">
+                    {% for doc in documents %}
+                        <tr data-doc-id="{{ doc.id }}" data-status="{{ doc.status }}">
+                            <td><strong>{{ doc.title }}</strong></td>
+                            <td class="doc-pages">{{ doc.page_count }}</td>
+                            <td class="doc-chunks">{{ doc.chunk_count }}</td>
+                            <td class="doc-created">{{ doc.created_at|date:"d.m.Y H:i" }}</td>
+                            <td class="doc-status-cell">
+                                <span class="status-badge status-{{ doc.status }}">{{ doc.get_status_display }}</span>
+                                {% if doc.status == 'FAILED' and doc.error_message %}
+                                    <span class="error-detail">{{ doc.error_message }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'search:delete_document' doc.id %}"
+                                      onsubmit="return confirm('«{{ doc.title|escapejs }}» hujjatini va barcha vektorlarini o‘chirmoqchimisiz?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger-outline">O‘chirish</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Hali birorta PDF hujjat yuklanmagan. Yuqoridagi forma orqali fayl yuklang.
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+    (function () {
+        const searchForm = document.getElementById("search-form");
+        const searchInput = document.getElementById("search-input");
+        const clientWarning = document.getElementById("client-search-warning");
+
+        if (searchForm && searchInput) {
+            searchForm.addEventListener("submit", function (event) {
+                if (!searchInput.value.trim()) {
+                    event.preventDefault();
+                    if (clientWarning) {
+                        clientWarning.style.display = "block";
+                    }
+                    searchInput.focus();
+                } else if (clientWarning) {
+                    clientWarning.style.display = "none";
+                }
+            });
+        }
+
+        const tbody = document.getElementById("documents-tbody");
+        const pollingIndicator = document.getElementById("polling-indicator");
+        const docFilterSelect = document.getElementById("document-filter");
+        if (!tbody) return;
+
+        const statusUrl = "{% url 'search:document_status' %}";
+
+        function hasActiveRows() {
+            const rows = tbody.querySelectorAll("tr[data-status]");
+            for (const row of rows) {
+                const st = row.getAttribute("data-status");
+                if (st === "PENDING" || st === "PROCESSING") {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function syncReadyFilterOptions(docs) {
+            if (!docFilterSelect) return;
+            const currentVal = docFilterSelect.value;
+            const readyDocs = docs.filter(d => d.status === "READY");
+            let html = '<option value="">Barcha hujjatlar</option>';
+            for (const d of readyDocs) {
+                const selected = String(d.id) === String(currentVal) ? " selected" : "";
+                html += `<option value="${d.id}"${selected}>${escapeHtml(d.title)}</option>`;
+            }
+            docFilterSelect.innerHTML = html;
+        }
+
+        let timerId = null;
+
+        async function pollStatuses() {
+            if (!hasActiveRows()) {
+                if (pollingIndicator) pollingIndicator.style.display = "none";
+                return;
+            }
+            if (pollingIndicator) pollingIndicator.style.display = "inline";
+
+            try {
+                const resp = await fetch(statusUrl, {cache: "no-store"});
+                if (!resp.ok) return;
+                const data = await resp.json();
+                const docs = data.documents || [];
+
+                for (const doc of docs) {
+                    const row = tbody.querySelector(`tr[data-doc-id="${doc.id}"]`);
+                    if (!row) continue;
+
+                    row.setAttribute("data-status", doc.status);
+                    const pagesCell = row.querySelector(".doc-pages");
+                    const chunksCell = row.querySelector(".doc-chunks");
+                    const statusCell = row.querySelector(".doc-status-cell");
+
+                    if (pagesCell) pagesCell.textContent = doc.page_count;
+                    if (chunksCell) chunksCell.textContent = doc.chunk_count;
+                    if (statusCell) {
+                        let html = `<span class="status-badge status-${escapeHtml(doc.status)}">${escapeHtml(doc.status_display)}</span>`;
+                        if (doc.status === "FAILED" && doc.error_message) {
+                            html += `<span class="error-detail">${escapeHtml(doc.error_message)}</span>`;
+                        }
+                        statusCell.innerHTML = html;
+                    }
+                }
+
+                syncReadyFilterOptions(docs);
+
+                if (data.has_active) {
+                    timerId = setTimeout(pollStatuses, 2000);
+                } else if (pollingIndicator) {
+                    pollingIndicator.style.display = "none";
+                }
+            } catch (err) {
+                timerId = setTimeout(pollStatuses, 3000);
+            }
+        }
+
+        if (hasActiveRows()) {
+            timerId = setTimeout(pollStatuses, 2000);
+        }
+    })();
+</script>
+</body>
+</html>
